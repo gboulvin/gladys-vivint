@@ -12,6 +12,19 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Vivint integration, created from the Gladys JavaScript template.
+- Vivint cloud client (OAuth refresh token, rotated and stored in `/data`).
+- Devices: alarm panel (arm away / arm stay / disarm), door locks, thermostats, door/window and motion sensors, camera thumbnails, polled at the configured interval.
+- Scene triggers: alarm state changed, sensor triggered, lock changed, device offline.
+- Scene actions: arm the alarm, disarm the alarm, refresh Vivint now.
+- Dashboard widget with the alarm state, the locks and arm/disarm buttons.
+- Descriptions, texts and documentation in English, French, German and Spanish; the integration is declared cloud-only for the United States and Canada.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is already at its latest version (0.16.1).
+
+### Removed
+
+- The template's demo devices, weather provider, and their manifest entries, tests and documentation.
 
 [Unreleased]: https://github.com/gboulvin/gladys-vivint/commits/main

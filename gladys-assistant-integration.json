@@ -3,177 +3,514 @@
   "type": "device",
   "name": "Vivint",
   "description": {
-    "en": "Vivint alarm: arm/disarm, sensors, locks, cameras, thermostats",
-    "fr": "Intégration Vivint pour Gladys Assistant.",
-    "de": "Vivint-Integration für Gladys Assistant.",
-    "es": "Integración de Vivint para Gladys Assistant."
+    "en": "Vivint alarm: arm/disarm, sensors, locks, cameras and thermostats from Gladys",
+    "fr": "Alarme Vivint : armer, désarmer, capteurs, serrures, caméras et thermostats",
+    "de": "Vivint-Alarm: scharf/unscharf, Sensoren, Schlösser, Kameras und Thermostate",
+    "es": "Alarma Vivint: armar, desarmar, sensores, cerraduras, cámaras y termostatos"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-vivint:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-vivint/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Vivint only works through its cloud. Paste the OAuth refresh token of your Vivint account (see the documentation to get it): it is rotated and stored in the integration's private volume.",
+        "fr": "Vivint ne fonctionne que par son cloud. Collez le jeton d'actualisation OAuth de votre compte Vivint (voir la documentation) : il est renouvelé et stocké dans le volume privé de l'intégration.",
+        "de": "Vivint funktioniert nur über die Cloud. Fügen Sie das OAuth-Refresh-Token Ihres Vivint-Kontos ein (siehe Dokumentation): Es wird erneuert und im privaten Volume der Integration gespeichert.",
+        "es": "Vivint solo funciona a través de su nube. Pegue el token de actualización OAuth de su cuenta Vivint (vea la documentación): se renueva y se guarda en el volumen privado de la integración."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/natekspencer/ha-vivint",
+          "label": {
+            "en": "Home Assistant Vivint integration",
+            "fr": "Intégration Vivint de Home Assistant",
+            "de": "Vivint-Integration für Home Assistant",
+            "es": "Integración Vivint de Home Assistant"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "refresh_token",
+      "type": "secret",
+      "label": {
+        "en": "Refresh token",
+        "fr": "Jeton d'actualisation",
+        "de": "Refresh-Token",
+        "es": "Token de actualización"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "OAuth refresh token of your Vivint account.",
+        "fr": "Jeton d'actualisation OAuth de votre compte Vivint.",
+        "de": "OAuth-Refresh-Token Ihres Vivint-Kontos.",
+        "es": "Token de actualización OAuth de su cuenta Vivint."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the Vivint cloud is read, in seconds (30 minimum).",
+        "fr": "Fréquence de lecture du cloud Vivint, en secondes (30 minimum).",
+        "de": "Wie oft die Vivint-Cloud gelesen wird, in Sekunden (mindestens 30).",
+        "es": "Con qué frecuencia se lee la nube de Vivint, en segundos (mínimo 30)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
+      "default": 60,
+      "min": 30,
       "max": 3600
-    }
-  ],
-  "actions": [
-    {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "alarm_state_changed",
+      "label": {
+        "en": "Alarm state changed",
+        "fr": "État de l'alarme modifié",
+        "de": "Alarmstatus geändert",
+        "es": "Estado de la alarma cambiado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The Vivint panel was armed, disarmed or went into alarm.",
+        "fr": "Le panneau Vivint a été armé, désarmé ou déclenché.",
+        "de": "Das Vivint-Panel wurde scharf, unscharf geschaltet oder löste aus.",
+        "es": "El panel Vivint fue armado, desarmado o se disparó."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Alarm",
+            "fr": "Alarme",
+            "de": "Alarm",
+            "es": "Alarma"
+          }
         },
         {
-          "key": "target",
+          "key": "state",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "disarmed",
+              "label": {
+                "en": "Disarmed",
+                "fr": "Désarmée",
+                "de": "Unscharf",
+                "es": "Desarmada"
+              }
+            },
+            {
+              "value": "armed_stay",
+              "label": {
+                "en": "Armed (stay)",
+                "fr": "Armée (présent)",
+                "de": "Scharf (zu Hause)",
+                "es": "Armada (en casa)"
+              }
+            },
+            {
+              "value": "armed_away",
+              "label": {
+                "en": "Armed (away)",
+                "fr": "Armée (absent)",
+                "de": "Scharf (abwesend)",
+                "es": "Armada (fuera)"
+              }
+            },
+            {
+              "value": "arming",
+              "label": {
+                "en": "Arming",
+                "fr": "Armement",
+                "de": "Wird scharf",
+                "es": "Armando"
+              }
+            },
+            {
+              "value": "triggered",
+              "label": {
+                "en": "Alarm triggered",
+                "fr": "Alarme déclenchée",
+                "de": "Alarm ausgelöst",
+                "es": "Alarma disparada"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "state",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "sensor_triggered",
+      "label": {
+        "en": "Sensor triggered",
+        "fr": "Capteur déclenché",
+        "de": "Sensor ausgelöst",
+        "es": "Sensor activado"
+      },
+      "description": {
+        "en": "A door/window sensor opened or a motion sensor detected movement.",
+        "fr": "Un capteur d'ouverture s'est ouvert ou un détecteur a vu un mouvement.",
+        "de": "Ein Tür-/Fenstersensor öffnete sich oder ein Bewegungsmelder erkannte Bewegung.",
+        "es": "Un sensor de apertura se abrió o un detector vio movimiento."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "lock_changed",
+      "label": {
+        "en": "Lock changed",
+        "fr": "Serrure modifiée",
+        "de": "Schloss geändert",
+        "es": "Cerradura cambiada"
+      },
+      "description": {
+        "en": "A Vivint door lock was locked or unlocked.",
+        "fr": "Une serrure Vivint a été verrouillée ou déverrouillée.",
+        "de": "Ein Vivint-Türschloss wurde ver- oder entriegelt.",
+        "es": "Una cerradura Vivint fue bloqueada o desbloqueada."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "state",
+          "type": "select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
+          "options": [
+            {
+              "value": "locked",
+              "label": {
+                "en": "Locked",
+                "fr": "Verrouillée",
+                "de": "Verriegelt",
+                "es": "Bloqueada"
+              }
+            },
+            {
+              "value": "unlocked",
+              "label": {
+                "en": "Unlocked",
+                "fr": "Déverrouillée",
+                "de": "Entriegelt",
+                "es": "Desbloqueada"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device_offline",
+      "label": {
+        "en": "Device offline",
+        "fr": "Appareil hors ligne",
+        "de": "Gerät offline",
+        "es": "Dispositivo sin conexión"
+      },
+      "description": {
+        "en": "A Vivint device stopped reporting to the cloud.",
+        "fr": "Un appareil Vivint ne répond plus au cloud.",
+        "de": "Ein Vivint-Gerät meldet sich nicht mehr bei der Cloud.",
+        "es": "Un dispositivo Vivint dejó de responder a la nube."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "arm_alarm",
+      "label": {
+        "en": "Arm the alarm",
+        "fr": "Armer l'alarme",
+        "de": "Alarm scharf schalten",
+        "es": "Armar la alarma"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Arm one Vivint panel, or all of them.",
+        "fr": "Arme un panneau Vivint, ou tous.",
+        "de": "Schaltet ein oder alle Vivint-Panels scharf.",
+        "es": "Arma un panel Vivint, o todos."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Alarm",
+            "fr": "Alarme",
+            "de": "Alarm",
+            "es": "Alarma"
+          }
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "required": true,
+          "default": "away",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "options": [
+            {
+              "value": "away",
+              "label": {
+                "en": "Away",
+                "fr": "Absent",
+                "de": "Abwesend",
+                "es": "Fuera"
+              }
+            },
+            {
+              "value": "stay",
+              "label": {
+                "en": "Stay",
+                "fr": "Présent",
+                "de": "Zu Hause",
+                "es": "En casa"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "alarms",
+          "type": "number",
+          "label": {
+            "en": "Alarms armed",
+            "fr": "Alarmes armées",
+            "de": "Alarme scharf",
+            "es": "Alarmas armadas"
+          }
+        }
+      ]
+    },
+    {
+      "key": "disarm_alarm",
+      "label": {
+        "en": "Disarm the alarm",
+        "fr": "Désarmer l'alarme",
+        "de": "Alarm unscharf schalten",
+        "es": "Desarmar la alarma"
+      },
+      "description": {
+        "en": "Disarm one Vivint panel, or all of them.",
+        "fr": "Désarme un panneau Vivint, ou tous.",
+        "de": "Schaltet ein oder alle Vivint-Panels unscharf.",
+        "es": "Desarma un panel Vivint, o todos."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Alarm",
+            "fr": "Alarme",
+            "de": "Alarm",
+            "es": "Alarma"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "key": "alarms",
+          "type": "number",
+          "label": {
+            "en": "Alarms disarmed",
+            "fr": "Alarmes désarmées",
+            "de": "Alarme unscharf",
+            "es": "Alarmas desarmadas"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_now",
+      "label": {
+        "en": "Refresh Vivint now",
+        "fr": "Actualiser Vivint maintenant",
+        "de": "Vivint jetzt aktualisieren",
+        "es": "Actualizar Vivint ahora"
+      },
+      "description": {
+        "en": "Read the Vivint cloud right away.",
+        "fr": "Lit le cloud Vivint immédiatement.",
+        "de": "Liest die Vivint-Cloud sofort.",
+        "es": "Lee la nube de Vivint de inmediato."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "devices",
+          "type": "number",
+          "label": {
+            "en": "Devices read",
+            "fr": "Appareils lus",
+            "de": "Gelesene Geräte",
+            "es": "Dispositivos leídos"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "vivint_status",
+      "label": {
+        "en": "Vivint alarm",
+        "fr": "Alarme Vivint",
+        "de": "Vivint-Alarm",
+        "es": "Alarma Vivint"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Alarm state, door locks and arm/disarm buttons.",
+        "fr": "État de l'alarme, serrures et boutons armer/désarmer.",
+        "de": "Alarmstatus, Türschlösser und Schaltflächen scharf/unscharf.",
+        "es": "Estado de la alarma, cerraduras y botones armar/desarmar."
+      },
+      "icon": "shield",
+      "action_timeout_seconds": 30
     }
-  ]
+  ],
+  "countries": ["US", "CA"]
 }

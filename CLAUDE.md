@@ -32,12 +32,14 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+src/controller.js                 snapshot, polling, state publication, scene events, commands
+src/vivint/client.js              Vivint cloud client (refresh token), fetch injected
+src/vivint/model.js               raw Vivint payload -> alarm/lock/thermostat/sensor/camera
+src/vivint/tokenStore.js          rotated refresh token persisted under /data
+src/devices/index.js              Gladys device and feature builders, state mapping
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
 docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
 test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
