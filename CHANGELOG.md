@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
 ### Added
 
 - Vivint cloud client (OAuth refresh token, rotated and stored in `/data`).
@@ -27,4 +29,5 @@ the notes of the version's GitHub Release.
 
 - The template's demo devices, weather provider, and their manifest entries, tests and documentation.
 
-[Unreleased]: https://github.com/gboulvin/gladys-vivint/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-vivint/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-vivint/releases/tag/v1.1.0
