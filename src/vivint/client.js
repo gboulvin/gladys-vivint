@@ -14,6 +14,11 @@
 export const AUTH_ENDPOINT = 'https://id.vivint.com';
 export const API_ENDPOINT = 'https://www.vivintsky.com/api';
 
+// `fetch` alone waits up to 5 minutes for a silent server: every request
+// (the camera thumbnail download included, a small JPEG) gives up after this
+// delay.
+export const REQUEST_TIMEOUT_MS = 15_000;
+
 // Panel armed states of the Vivint API (`ArmedState` in pyvivint).
 export const ARM_STATE = { DISARMED: 0, ARMED_STAY: 3, ARMED_AWAY: 4 };
 
@@ -53,6 +58,11 @@ export class VivintClient {
     this.expiresAt = 0;
   }
 
+  /** Every HTTP exchange, with its deadline. */
+  call(url, init = {}) {
+    return this.fetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  }
+
   async ensureSession() {
     // 30 s of margin so a token never expires mid-request.
     if (this.accessToken && this.now() < this.expiresAt - 30_000) {
@@ -62,7 +72,7 @@ export class VivintClient {
     if (!refreshToken) {
       throw new VivintError('No Vivint refresh token configured', 401);
     }
-    const response = await this.fetch(`${AUTH_ENDPOINT}/oauth2/token?client_id=ios`, {
+    const response = await this.call(`${AUTH_ENDPOINT}/oauth2/token?client_id=ios`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken }),
@@ -90,7 +100,7 @@ export class VivintClient {
     for (const [key, value] of Object.entries(params ?? {})) {
       url.searchParams.set(key, String(value));
     }
-    const response = await this.fetch(url, {
+    const response = await this.call(url, {
       method,
       redirect: 'manual',
       headers: {
@@ -161,7 +171,7 @@ export class VivintClient {
       return undefined;
     }
     // The thumbnail lives on a signed URL: no Authorization header there.
-    const image = await this.fetch(location);
+    const image = await this.call(location);
     return image.ok ? Buffer.from(await image.arrayBuffer()) : undefined;
   }
 }

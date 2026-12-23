@@ -101,3 +101,25 @@ test('the token store keeps the rotated token, and a pasted new one wins', async
   seed = 'pasted-2';
   assert.equal(await store.load(), 'pasted-2');
 });
+
+test('every request carries a deadline, the thumbnail download included', async () => {
+  const { client, requests } = setup((url) => {
+    if (url.includes('oauth2/token')) return json({ access_token: 'a1', expires_in: 600 });
+    if (url.includes('/camera-thumbnail')) {
+      return {
+        ok: false,
+        status: 302,
+        headers: new Headers({ location: 'https://cdn.example.com/t.jpg' }),
+      };
+    }
+    if (url.startsWith('https://cdn.example.com')) {
+      return { ok: true, status: 200, arrayBuffer: async () => new Uint8Array([1]).buffer };
+    }
+    return json({});
+  });
+  await client.getCameraThumbnail(1, 1, 2, 0);
+  assert.equal(requests.length, 4);
+  for (const request of requests) {
+    assert.ok(request.init.signal instanceof AbortSignal);
+  }
+});
